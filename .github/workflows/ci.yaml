@@ -31,7 +31,7 @@ jobs:
       with:
         persist-credentials: false
     - name: Set up Go
-      uses: $/.github/actions/setup-go
+      uses: ./.github/actions/setup-go
     - name: Run unit tests
       run: make test-unit
     - name: Remove generated code from report
@@ -125,7 +125,7 @@ jobs:
       with:
         persist-credentials: false
     - name: Set up Go
-      uses: $/.github/actions/setup-go
+      uses: ./.github/actions/setup-go
     # GitHub Releases through nora (packages.maestra.io): 3-day hold, issues-maestra#1649.
     # Bump the version and the sha256 (the release's asset digest) together.
     - name: golangci-lint through nora
@@ -247,7 +247,7 @@ jobs:
       with:
         persist-credentials: false
     - name: Set up Go
-      uses: $/.github/actions/setup-go
+      uses: ./.github/actions/setup-go
     # The runner image's Temurin 21 (setup-java downloads a JRE from GitHub Releases).
     - name: Java 21 of the runner image
       run: |
@@ -449,7 +449,7 @@ jobs:
       with:
         persist-credentials: false
     - name: Set up Go
-      uses: $/.github/actions/setup-go
+      uses: ./.github/actions/setup-go
     - name: Build CLI
       env:
         GOFLAGS: -buildvcs=false
