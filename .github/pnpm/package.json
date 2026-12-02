@@ -1,0 +1,8 @@
+{
+  "name": "kargo-ci-pnpm",
+  "description": "pnpm for CI (ci.yaml), installed with npm ci: keep the version equal to packageManager in ui/package.json",
+  "private": true,
+  "dependencies": {
+    "pnpm": "11.13.1"
+  }
+}
