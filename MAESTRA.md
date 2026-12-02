@@ -3,7 +3,10 @@
 This fork carries the patches below on top of the upstream Kargo tag in the
 branch name (`maestra/vX.Y.Z`). Images are released by pushing
 `vX.Y.Z-maestra.N` (`.github/workflows/release-maestra.yaml`). On a rebase onto
-a new upstream tag, re-apply every patch and keep its test.
+a new upstream tag, re-apply every patch and keep its test, then run
+`.github/fork-sync-check.sh <previous maestra branch>` (also on a modify/delete
+conflict mid-rebase): it removes the upstream files we dropped
+(`.github/fork-dropped-files`) and fails on any new upstream workflow.
 
 | Patch | Files | Why |
 |---|---|---|
