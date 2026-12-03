@@ -1,0 +1,8 @@
+# Upstream (akuity/kargo) files this fork does not run, deleted on purpose (issues-maestra#1858).
+# After re-applying our commits onto a new upstream tag, run .github/fork-sync-check.sh: it git-rms
+# these paths and fails on any upstream workflow that is neither kept on the old branch nor listed here.
+.github/dependabot.yml
+.github/workflows/backport.yaml
+.github/workflows/e2e-nightly.yaml
+.github/workflows/lint-pr.yaml
+.github/workflows/release.yaml

@@ -5,10 +5,11 @@ on:
     branches-ignore:
     - newdocs
   merge_group:
+  # Maestra: no release-* branches here (releases are v*-maestra.N tags, release-maestra.yaml);
+  # a release-* push trigger also made this a release workflow for zizmor cache-poisoning.
   push:
     branches:
     - main
-    - release-*
 
 permissions:
   contents: read
@@ -27,6 +28,8 @@ jobs:
 
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Set up Go
       uses: ./.github/actions/setup-go
     - name: Run unit tests
@@ -56,13 +59,15 @@ jobs:
 
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Install nodejs
       uses: maestra-io/github-actions/setup-node-nora@f40b5191253ae7e28c10836989a77255666141e4 # v1.104.0
       with:
         node-version: "24.15.0"
     # pnpm itself and npm packages through nora (packages.maestra.io, 3-day hold,
     # issues-maestra#1649): registry and token in a step-only userconfig, which pnpm reads
-    # like npm. pnpm comes from nora with npm, at the version ui/package.json pins.
+    # like npm.
     - name: nora session token
       id: nora
       uses: maestra-io/github-actions/nora-session@b23cf64c53b689f5ae98b08bac884cf1ffc1b3c1 # v1.78.1
@@ -75,7 +80,10 @@ jobs:
         # npm and pnpm expand ${NORA_TOKEN} at run time; the token is never written to disk.
         # shellcheck disable=SC2016
         printf '%s\n' 'registry=https://packages.maestra.io/npm/' '//packages.maestra.io/npm/:_authToken=${NORA_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
-        npm install --global "$(jq -r .packageManager ui/package.json)"
+        # pnpm from the lockfile in .github/pnpm, at the version ui/package.json pins.
+        npm ci --prefix .github/pnpm --no-audit --no-fund
+        bin="$PWD/.github/pnpm/node_modules/.bin"; export PATH="$bin:$PATH"; echo "$bin" >> "$GITHUB_PATH"
+        [ "pnpm@$(pnpm --version)" = "$(jq -r .packageManager ui/package.json)" ]
         echo "store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
     - name: Cache pnpm store
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -114,6 +122,8 @@ jobs:
 
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Set up Go
       uses: ./.github/actions/setup-go
     # GitHub Releases through nora (packages.maestra.io): 3-day hold, issues-maestra#1649.
@@ -146,6 +156,8 @@ jobs:
 
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     # helm through nora (the version go.mod pins), where hack/tools.mk keeps it, so make downloads
     # nothing (its installer is curl | sh).
     - name: helm version
@@ -175,6 +187,8 @@ jobs:
 
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     # helm through nora (the version go.mod pins), where hack/tools.mk keeps it, so make downloads
     # nothing (its installer is curl | sh).
     - name: helm version
@@ -230,6 +244,8 @@ jobs:
 
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Set up Go
       uses: ./.github/actions/setup-go
     # The runner image's Temurin 21 (setup-java downloads a JRE from GitHub Releases).
@@ -243,7 +259,7 @@ jobs:
         node-version: "24.15.0"
     # pnpm itself and npm packages through nora (packages.maestra.io, 3-day hold,
     # issues-maestra#1649): registry and token in a step-only userconfig, which pnpm reads
-    # like npm. pnpm comes from nora with npm, at the version ui/package.json pins.
+    # like npm.
     - name: nora session token
       id: nora
       uses: maestra-io/github-actions/nora-session@b23cf64c53b689f5ae98b08bac884cf1ffc1b3c1 # v1.78.1
@@ -256,7 +272,10 @@ jobs:
         # npm and pnpm expand ${NORA_TOKEN} at run time; the token is never written to disk.
         # shellcheck disable=SC2016
         printf '%s\n' 'registry=https://packages.maestra.io/npm/' '//packages.maestra.io/npm/:_authToken=${NORA_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
-        npm install --global "$(jq -r .packageManager ui/package.json)"
+        # pnpm from the lockfile in .github/pnpm, at the version ui/package.json pins.
+        npm ci --prefix .github/pnpm --no-audit --no-fund
+        bin="$PWD/.github/pnpm/node_modules/.bin"; export PATH="$bin:$PATH"; echo "$bin" >> "$GITHUB_PATH"
+        [ "pnpm@$(pnpm --version)" = "$(jq -r .packageManager ui/package.json)" ]
         echo "store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
     - name: Cache pnpm store
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -346,6 +365,8 @@ jobs:
         driver-opts: network=host
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     # apko fetches the Wolfi packages through nora (packages.maestra.io/apk/wolfi, 3-day
     # hold, issues-maestra#1649) with HTTP_AUTH, a 1 h nora session token.
     - name: nora session token
@@ -425,6 +446,8 @@ jobs:
 
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Set up Go
       uses: ./.github/actions/setup-go
     - name: Build CLI
